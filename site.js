@@ -1,4 +1,4 @@
-/* Yoven website: seven real tabs, each its own page. */
+/* Yoven website: six real tabs, each its own page. */
 const MODS = [
   ['Leads', 'pipeline', 'Every enquiry becomes a card you drag from New to Won.', 'Follow-up dates on the Today screen|Campaigns by WhatsApp or email'],
   ['Sales', 'orders', 'A quote turns into an order, a delivery and an invoice without being typed again.', 'Send part now and part later|Quotes as PDF or WhatsApp'],
@@ -26,8 +26,10 @@ function cheer() { if (calm) return; const b = el('div', 'cheer'); b.innerHTML =
 
 /* ---------- Tabs ---------- */
 const TABS = $$('.tabs button').map(b => b.dataset.t);
-function open_(k, move) { if (!TABS.includes(k)) k = 'home'; $$('.tabs button').forEach(b => { const on = b.dataset.t === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm ? 'auto' : 'smooth' }); }); $$('main>section').forEach(s => s.classList.toggle('on', s.id === k)); if (move) { scrollTo(0, 0); if (location.hash.slice(1) !== k) history.pushState(null, '', '#' + k); } document.title = `${$('#t-' + k).textContent}: Yoven Business Suite`; }
-$$('.tabs button').forEach(b => { b.onclick = () => open_(b.dataset.t, true); }); $$('[data-go]').forEach(b => { b.onclick = () => open_(b.dataset.go, true); }); $('.brand').onclick = e => { e.preventDefault(); open_('home', true); };
+function open_(k, move) { if (k === 'yiva') { chat(true); k = 'home'; } if (!TABS.includes(k)) k = 'home'; $$('.tabs button').forEach(b => { const on = b.dataset.t === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm ? 'auto' : 'smooth' }); }); $$('main>section').forEach(s => s.classList.toggle('on', s.id === k)); if (move) { scrollTo(0, 0); if (location.hash.slice(1) !== k) history.pushState(null, '', '#' + k); } document.title = `${$('#t-' + k).textContent}: Yoven Business Suite`; }
+$$('.tabs button').forEach(b => { b.onclick = () => open_(b.dataset.t, true); }); const chat = on => { $('#yiva').hidden = !on; $('#fab').hidden = on; $('#fab').setAttribute('aria-expanded', on); $('#hey').hidden = true; if (on) { if (innerWidth > 760) $('#qi').focus(); $('#log').scrollTop = 1e6; } else { window.speechSynthesis?.cancel(); $('#fab').focus({ preventScroll: true }); } };
+$('#fab').onclick = $('#heyb').onclick = () => chat(true); $('#shut').onclick = () => chat(false); $('#heyx').onclick = () => { $('#hey').hidden = true; }; $$('[data-chat]').forEach(b => { b.onclick = () => chat(true); }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#yiva').hidden) chat(false); }); setTimeout(() => { if ($('#yiva').hidden) $('#hey').hidden = false; setTimeout(() => { $('#hey').hidden = true; }, 9000); }, 3500);
+$$('[data-go]').forEach(b => { b.onclick = () => open_(b.dataset.go, true); }); $('.brand').onclick = e => { e.preventDefault(); open_('home', true); };
 $('.tabs').onkeydown = e => { const i = TABS.indexOf(document.activeElement.dataset?.t), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key]; if (j == null || i < 0) return; e.preventDefault(); const k = TABS[(j + TABS.length) % TABS.length]; open_(k, true); $('#t-' + k).focus(); };
 addEventListener('popstate', () => open_(location.hash.slice(1))); addEventListener('hashchange', () => open_(location.hash.slice(1)));
 
